@@ -51,11 +51,13 @@ A página fala em primeira pessoa quando é a Rebeca quem fala. O texto comunica
 
 ## Movimento
 
-Todos os movimentos são opcionais e não escondem conteúdo. Transições usam `transform` e `opacity`, com curvas suaves e duração entre 0,45–0,9s.
+As animações são visuais e não alteram o fluxo do layout; os novos reveals preservam texto no documento e controles focáveis visíveis. Com `prefers-reduced-motion` ou sem JavaScript, todo o conteúdo permanece visível. As transições usam `transform`/`opacity`; o recorte vertical é reservado aos títulos.
 
 | Movimento | Onde / motivo | Regra |
 |---|---|---|
-| Entrada única coordenada | Primeira abertura: chamada, texto de apoio, CTA e recorte aparecem em sequência curta, apresentando a capa como uma composição só. | GSAP; `0.5–0.8s`, `power3.out`; só `opacity`/`transform`. Sem animação em cada seção. |
+| Entrada da capa | Primeira abertura: chamada, texto de apoio, CTA e recorte aparecem em sequência curta, apresentando a capa como uma composição só. | GSAP; `0.5–1.4s`, `power3.out`; usa `opacity`/`transform` e blur somente na fotografia. |
+| Entradas editoriais por seção | Títulos e blocos de texto de estilos, galeria, valores, preparação, localização, FAQ, contato e rodapé acompanham a rolagem sem alterar o layout. | GSAP/ScrollTrigger, uma vez por seção; subida curta, fade e stagger discreto. Títulos usam um recorte vertical leve. Links, botões e controles da FAQ permanecem visíveis e focáveis. |
+| Título da Rebeca | O título ganha mais tempo de entrada e desce um pouco no desktop para equilibrar a composição com a foto. | ScrollTrigger com progresso suave; posição reforçada apenas a partir de `821px`, sem alterar a composição mobile. |
 | Deslocamento de imagem ao rolar | A foto da capa move poucos pixels enquanto a própria capa sai da tela, um parallax controlado inspirado nos vídeos. | GSAP ScrollTrigger com `scrub` leve e deslocamento máximo de 18px. Sem alterar tamanho ou layout. |
 | CTA direcional | Hover/foco aponta a seta para a próxima ação. | CSS `transform`, 180ms; sem atração magnética ou cursor customizado. |
 | Galeria | Arraste horizontal nativo, `scroll-snap` e diálogo apenas após clique. | Sem autoplay. Scroll suave em resposta aos controles; respeita `prefers-reduced-motion`. |

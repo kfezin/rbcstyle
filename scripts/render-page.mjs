@@ -1,9 +1,20 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { site, createWhatsAppUrl } from "../assets/js/data/site.js";
-import { serviceGroups, additionalServices, faqItems } from "../assets/js/data/services.js";
-import { galleryItems } from "../assets/js/data/gallery.js";
+import {
+  site,
+  createWhatsAppUrl,
+  createServiceWhatsAppUrl,
+  createGalleryWhatsAppUrl,
+} from "../src/data/site.js";
+import {
+  serviceGroups,
+  servicePrices,
+  additionalServices,
+  bookingCards,
+  faqItems,
+} from "../src/data/services.js";
+import { galleryItems } from "../src/data/gallery.js";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const templatePath = resolve(root, "templates/index.html");
@@ -26,10 +37,8 @@ function buildServiceCards() {
   return serviceGroups
     .map((group, index) => {
       const number = String(index + 1).padStart(2, "0");
-      const styles = group.styles
-        .map((style) => `<li>${escapeHtml(style)}</li>`)
-        .join("\n");
-      const message = createWhatsAppUrl(`Olá, Rebeca! Quero conversar sobre ${group.title}: ${group.styles.join(", ")}.`);
+      const styles = group.styles.map((style) => `<li>${escapeHtml(style)}</li>`).join("\n");
+      const message = createServiceWhatsAppUrl(group);
       return `
         <article class="service-card">
           <div class="service-card__top"><span>${number}</span><span class="service-card__rule" aria-hidden="true"></span></div>
@@ -42,15 +51,31 @@ function buildServiceCards() {
 }
 
 function buildPriceRows() {
-  return serviceGroups
-    .flatMap((group) => group.styles)
-    .map((style) => `<tr><th scope="row">${escapeHtml(style)}</th><td>R$ [PREENCHER]</td><td>[PREENCHER]</td></tr>`)
+  return servicePrices
+    .map(
+      ({ name, price, duration }) =>
+        `<tr><th scope="row">${escapeHtml(name)}</th><td>${escapeHtml(price)}</td><td>${escapeHtml(duration)}</td></tr>`,
+    )
     .join("\n");
 }
 
 function buildAdditionalServices() {
   return additionalServices
-    .map((service) => `<li><span>${escapeHtml(service)}</span><strong>R$ [PREENCHER]</strong></li>`)
+    .map(({ name, price }) => `<li><span>${escapeHtml(name)}</span><strong>${escapeHtml(price)}</strong></li>`)
+    .join("\n");
+}
+
+function buildBookingCards() {
+  return bookingCards
+    .map((card, index) => {
+      const number = String(index + 1).padStart(2, "0");
+      return `
+            <article class="booking-card">
+              <span class="booking-card__index">${number}</span>
+              <h3>${escapeHtml(card.title)}</h3>
+              <p>${escapeHtml(card.lead)} <strong>${escapeHtml(card.value)}</strong></p>
+            </article>`;
+    })
     .join("\n");
 }
 
@@ -58,7 +83,7 @@ function buildGalleryCards() {
   return galleryItems
     .map((item, index) => {
       const number = String(index + 1).padStart(2, "0");
-      const message = createWhatsAppUrl(`Olá, Rebeca! Gostaria de conversar sobre ${item.question}.`);
+      const message = createGalleryWhatsAppUrl(item);
       return `
         <article class="work-card" data-category="${escapeHtml(item.category)}">
           <button class="work-card__open" type="button" data-gallery-open="${index}" aria-label="Ampliar foto: ${escapeHtml(item.title)}">
@@ -92,6 +117,12 @@ const schema = {
   "@type": "HairSalon",
   name: site.brand,
   email: site.email,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: site.location.city,
+    addressRegion: site.location.state,
+    addressCountry: "BR",
+  },
   areaServed: {
     "@type": "City",
     name: site.location.city,
@@ -105,30 +136,78 @@ const schema = {
     },
   },
   sameAs: [site.instagram.url],
-  knowsAbout: [...serviceGroups.flatMap((group) => group.styles), ...additionalServices],
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Estilos e serviços",
+    itemListElement: serviceGroups.map((group) => ({
+      "@type": "OfferCatalog",
+      name: group.title,
+      itemListElement: group.styles.map((style) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: style,
+        },
+      })),
+    })),
+  },
+  knowsAbout: [
+    ...serviceGroups.flatMap((group) => group.styles),
+    ...additionalServices.map((service) => service.name),
+  ],
 };
+
+const canonicalTag = site.seo.canonicalUrl
+  ? `    <link rel="canonical" href="${escapeHtml(site.seo.canonicalUrl)}" />\n`
+  : "";
+
+const ogExtraLines = [];
+if (site.seo.canonicalUrl) {
+  ogExtraLines.push(`    <meta property="og:url" content="${escapeHtml(site.seo.canonicalUrl)}" />`);
+}
+if (site.seo.socialImage) {
+  ogExtraLines.push(`    <meta property="og:image" content="${escapeHtml(site.seo.socialImage)}" />`);
+  if (site.seo.socialImageAlt) {
+    ogExtraLines.push(`    <meta property="og:image:alt" content="${escapeHtml(site.seo.socialImageAlt)}" />`);
+  }
+}
+const ogExtraTags = ogExtraLines.length ? `${ogExtraLines.join("\n")}\n` : "";
+
+const twitterCard = site.seo.socialImage ? "summary_large_image" : "summary";
+const twitterImageTag = site.seo.socialImage
+  ? `    <meta name="twitter:image" content="${escapeHtml(site.seo.socialImage)}" />\n`
+  : "";
 
 const replacements = {
   "{{TITLE}}": escapeHtml(site.seo.title),
+  "{{ROBOTS}}": escapeHtml(site.seo.robots),
   "{{DESCRIPTION}}": escapeHtml(site.seo.description),
   "{{KEYWORDS}}": escapeHtml(site.seo.keywords.join(", ")),
+  "{{CANONICAL_TAG}}": canonicalTag,
+  "{{OG_EXTRA_TAGS}}": ogExtraTags,
+  "{{TWITTER_CARD}}": twitterCard,
+  "{{TWITTER_IMAGE_TAG}}": twitterImageTag,
   "{{HERO_IMAGE}}": escapeHtml(site.heroImage.src),
   "{{HERO_ALT}}": escapeHtml(site.heroImage.alt),
   "{{ABOUT_IMAGE}}": escapeHtml(site.aboutImage.src),
   "{{ABOUT_ALT}}": escapeHtml(site.aboutImage.alt),
   "{{ABOUT_SECOND_IMAGE}}": escapeHtml(site.aboutImageSecondary.src),
   "{{ABOUT_SECOND_ALT}}": escapeHtml(site.aboutImageSecondary.alt),
-  "{{CONTACT_IMAGE}}":  escapeHtml(site.contactImage.src),
+  "{{CONTACT_IMAGE}}": escapeHtml(site.contactImage.src),
   "{{CONTACT_ALT}}": escapeHtml(site.contactImage.alt),
   "{{BIO_PHRASE}}": escapeHtml(site.bioPhrase),
   "{{CITY}}": escapeHtml(site.location.city),
   "{{STATE}}": escapeHtml(site.location.state),
+  "{{ADDRESS}}": escapeHtml(site.location.address),
   "{{EMAIL}}": escapeHtml(site.email),
   "{{INSTAGRAM_URL}}": escapeHtml(site.instagram.url),
   "{{WHATSAPP_GENERAL}}": escapeHtml(createWhatsAppUrl()),
+  "{{PRIVACY_PROFESSIONAL_ID}}": escapeHtml(site.privacy.professionalId),
+  "{{PRIVACY_RETENTION}}": escapeHtml(site.privacy.legalBasisAndRetention),
   "{{SERVICES_HTML}}": buildServiceCards(),
   "{{PRICES_HTML}}": buildPriceRows(),
   "{{EXTRAS_HTML}}": buildAdditionalServices(),
+  "{{BOOKING_HTML}}": buildBookingCards(),
   "{{GALLERY_HTML}}": buildGalleryCards(),
   "{{FAQ_HTML}}": buildFaq(),
   "{{JSON_LD}}": safeJson(schema),

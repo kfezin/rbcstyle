@@ -17,7 +17,37 @@ export const serviceGroups = [
   },
 ];
 
-export const additionalServices = ["Decorações", "Finalizações personalizadas"];
+// Valores e durações ficam centralizados aqui até confirmação da cliente.
+export const servicePrices = serviceGroups
+  .flatMap((group) => group.styles)
+  .map((name) => ({
+    name,
+    price: "R$ [PREENCHER]",
+    duration: "[PREENCHER]",
+  }));
+
+export const additionalServices = [
+  { name: "Decorações", price: "R$ [PREENCHER]" },
+  { name: "Finalizações personalizadas", price: "R$ [PREENCHER]" },
+];
+
+export const bookingCards = [
+  {
+    title: "Preparação",
+    lead: "Orientações para o dia do atendimento:",
+    value: "[PREENCHER]",
+  },
+  {
+    title: "Regulamento",
+    lead: "Horários, sinal, atrasos e cancelamentos:",
+    value: "[PREENCHER]",
+  },
+  {
+    title: "Pagamento",
+    lead: "Formas de pagamento aceitas:",
+    value: "[PREENCHER]",
+  },
+];
 
 export const faqItems = [
   {
