@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light;
+
+  /* Paleta principal */
+  --ink: #281c19;
+  --wine: #51262d;
+  --paper: #f5efe6;
+  --blue: #5e898f;
+  --copper: #874431;
+  --gold: #b58a52;
+  --muted: #685b55;
+
+  /* Tons claros usados sobre vinho, café e cobre */
+  --on-wine-eyebrow: #e5c8aa;
+  --on-wine-title: #dfad83;
+  --on-wine-lede: #f4e8dc;
+  --on-wine-gallery-eyebrow: #e2b48c;
+  --on-wine-gallery-title: #e1ae83;
+  --on-wine-gallery-muted: #ebdcd1;
+  --on-wine-category: #e5bb98;
+  --on-wine-caption: #e9d9cf;
+  --on-wine-closing: #e8d9d0;
+  --on-dark-accent: #e1b38d;
+  --on-dark-muted: #e2d3c9;
+  --on-dark-strong: #f2d4b8;
+  --on-dark-focus: #f0c197;
+  --on-copper-soft: #f1d7c2;
+  --on-copper-body: #fbefe5;
+  --on-copper-strong: #fff4e9;
+
+  /* Linhas, superfícies e sombras */
+  --line: rgb(40 28 25 / 16%);
+  --line-header: rgb(40 28 25 / 9%);
+  --line-service-tag: rgb(81 38 45 / 21%);
+  --line-light: rgb(245 239 230 / 24%);
+  --line-light-soft: rgb(245 239 230 / 34%);
+  --line-light-mid: rgb(245 239 230 / 35%);
+  --line-light-strong: rgb(245 239 230 / 48%);
+  --line-light-bright: rgb(245 239 230 / 55%);
+  --line-portrait: rgb(245 239 230 / 45%);
+  --surface-tint: rgb(81 38 45 / 5%);
+  --surface-card: rgb(255 255 255 / 30%);
+  --surface-card-dark: rgb(245 239 230 / 5%);
+  --surface-arch: rgb(181 138 82 / 14%);
+  --surface-gallery: rgb(245 239 230 / 12%);
+  --surface-media: rgb(40 28 25 / 6%);
+  --surface-pill-dark: rgb(40 28 25 / 44%);
+  --watermark-ink: rgb(245 239 230 / 5%);
+  --scrim-portrait: rgb(40 28 25 / 70%);
+  --backdrop-dialog: rgb(25 15 15 / 78%);
+  --shadow-menu: 0 16px 36px rgb(40 28 25 / 14%);
+  --shadow-dialog: 0 18px 50px rgb(40 28 25 / 20%);
+  --shadow-floating: 0 8px 24px rgb(40 28 25 / 24%);
+
+  /* Tipografia */
+  --display: "Libre Baskerville", Georgia, serif;
+  --body: "Manrope", Arial, sans-serif;
+
+  /* Layout, raios e movimento */
+  --content-width: 82rem;
+  --header-height: 4.5rem;
+  --section-space: clamp(4.5rem, 9vw, 8rem);
+  --radius-sm: 0.65rem;
+  --radius-card: 1.15rem;
+  --radius-large: 1.8rem;
+  --radius-pill: 999px;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-ui: 180ms;
+  --duration-base: 200ms;
+  --duration-nav: 220ms;
+  --duration-media: 680ms;
+}

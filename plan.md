@@ -24,7 +24,7 @@ Evoluir a página existente de Design System para uma landing page única, curta
 - **Composição:** narrativa assimétrica e fotográfica; campo claro e bloco café se alternam; retrato amplo no hero, cards fotográficos consistentes no catálogo e espaços de respiro entre informação e imagem. Reinterpretar as referências sem repetir a posição ou o recorte delas.
 - **Elementos de assinatura:** monograma textual RBC; filetes/círculos inspirados no entrelaçar dos fios; pequenos selos tipográficos com localização ou categoria, sem simular um logotipo oficial novo.
 - **Interação:** navegação por âncoras; menu móvel operável por teclado; filtro com estado claro; controles de galeria e diálogo nativo com fechar/Esc/setas; foco visível em toda ação.
-- **Animação:** GSAP/ScrollTrigger para entrada curta de título, retrato e blocos ao entrar na viewport (transform/opacity, 420–700 ms, stagger pequeno); hover da galeria com escala discreta (420 ms); Lenis integrado ao ticker GSAP somente sem `prefers-reduced-motion`. Sem parallax pesado ou movimento contínuo que distraia; no modo reduzido, desativar Lenis e revelar tudo sem movimento.
+- **Animação:** GSAP/ScrollTrigger para entradas editoriais por seção: títulos com recorte vertical leve, fade e subida curta; textos e blocos estáticos entram em sequência discreta. A capa e a seção Rebeca mantêm suas timelines especiais; o heading Rebeca tem progressão mais lenta e desce um pouco apenas no desktop. Nos novos reveals, não animar dimensões nem ocultar controles focáveis; respeitar `prefers-reduced-motion` e manter visível a seção aberta diretamente por âncora.
 - **Essência da marca:** tranças e penteados afro de Rebeca, para quem quer escolher um estilo e conversar com a profissional que o executará. Personalidade: calorosa, marcante e cuidadosa.
 - **Voz:** humana, segura e específica; valoriza beleza, estilo e autoestima sem promessas vazias. Exemplos: “Seu estilo chega antes da primeira palavra.” e “Onde Deus me plantar, minhas mãos florescerão.”
 - **Wordmark e assinatura:** manter a grafia RBC Tranças; não redesenhar nem afirmar que o selo circular é uma marca oficial. Cobre queimado é a cor mais reconhecível da interface.
@@ -32,24 +32,20 @@ Evoluir a página existente de Design System para uma landing page única, curta
 ## Estrutura de arquivos
 
 ```text
-index.html                    # HTML gerado; conteúdo completo no documento inicial
-src/templates/index.html      # template semântico da LP
-src/data/site.js              # marca, contatos, localização e SEO
-src/data/services.js          # famílias de serviço e FAQ
-src/data/gallery.js           # fotos, ALT, categorias e descrições
-scripts/render-page.mjs       # geração do catálogo, FAQ e JSON-LD
-src/main.js                   # inicialização de interações
-src/modules/assets.js         # armazenamento Manus com fallback local
-src/modules/navigation.js     # menu móvel e tópico ativo
-src/modules/gallery.js        # filtros e lightbox
-src/modules/faq.js            # interação nativa da FAQ
-src/modules/motion.js         # GSAP, ScrollTrigger, Lenis e movimento reduzido
-src/style.css                 # tokens, componentes e responsividade
-public/images/                # fotos WebP usadas também como fallback estático
-public/robots.txt             # bloqueio temporário de indexação
-public/llms.txt               # resumo factual da marca
-public/manus-routes.json      # rota única
-DESIGN.md / TODO.md / README.md
+package.json / package-lock.json # scripts Vite e dependências fixadas
+vite.config.js                  # configuração de build e base relativa
+index.html                      # HTML gerado; não editar diretamente
+templates/index.html            # template semântico das seções e do lightbox
+scripts/render-page.mjs         # injeta dados, catálogo, FAQ e JSON-LD no template
+src/main.js                     # inicializa e encerra os módulos da página
+src/data/                       # site.js (marca/contato/SEO), services.js (serviços/preços/FAQ), gallery.js
+src/modules/                    # navigation.js, gallery.js, faq.js e motion.js (GSAP/ScrollTrigger/Lenis)
+src/styles/                     # main.css importa tokens.css, base.css, components.css, sections.css e responsive.css
+src/vendor/                     # bundles locais de GSAP, ScrollTrigger e Lenis; sem bibliotecas novas
+public/                         # favicon.svg, robots.txt, llms.txt, .nojekyll e images/
+public/images/                  # capa, retratos da Rebeca e 13 imagens do portfólio
+.github/workflows/deploy.yml    # publicação estática existente
+README.md / CLAUDE.md / DESIGN.md / TODO.md / plan.md / inventario.md / research-references.md
 ```
 
 ## Fontes, dados e limites da versão de apresentação
@@ -72,3 +68,4 @@ O briefing fornece um telefone formatado `+55 75 9871-2028` e um link `wa.me/557
 ## Dependências e publicação
 
 Usar GSAP 3 com ScrollTrigger e Lenis existentes no lockfile; não adicionar novas bibliotecas sem necessidade. `scripts/render-page.mjs` gera `index.html` antes do desenvolvimento/build para manter catálogo e metadados visíveis no HTML inicial. Vite permanece com `base: './'`; os caminhos de mídia são relativos e funcionam em hospedagem estática ou subpasta, com tentativa de usar o armazenamento Manus e fallback local. O site permanece sem analytics/tracker, logo não exige banner de cookies; a política explica que agendamentos no WhatsApp passam pelas políticas externas do serviço. A versão de apresentação fica `noindex` e não publicada até domínio, dados pendentes, assets originais e autorizações serem confirmados.
+- **Animação:** GSAP/ScrollTrigger para entradas editoriais por seção: títulos com recorte vertical leve, fade e subida curta; textos e blocos estáticos entram em sequência discreta. A capa e a seção Rebeca mantêm suas timelines especiais; o heading Rebeca tem progressão mais lenta e desce um pouco apenas no desktop. Nos novos reveals, não animar dimensões nem ocultar controles focáveis; respeitar `prefers-reduced-motion` e manter visível a seção aberta diretamente por âncora.
